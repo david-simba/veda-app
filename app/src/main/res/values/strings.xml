@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Veda</string>
+    <string name="accessibility_description">Veda detecta qué app abres para mostrar la pantalla de bloqueo. No lee ni guarda el contenido de tu pantalla ni sale de tu dispositivo.</string>
+</resources>
