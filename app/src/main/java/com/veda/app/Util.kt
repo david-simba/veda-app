@@ -1,8 +1,17 @@
 package com.veda.app
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 
+/** El servicio está conectado de verdad: el sistema puede dejar el permiso activado con el servicio caído. */
+fun isServiceRunning(c: Context): Boolean =
+    c.getSystemService(AccessibilityManager::class.java)
+        .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+        .any { it.resolveInfo.serviceInfo.packageName == c.packageName }
+
+/** El permiso está activado en ajustes (aunque el servicio no esté corriendo). */
 fun isServiceEnabled(c: Context): Boolean {
     val enabled = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
     return enabled.contains("${c.packageName}/${BlockerService::class.java.name}")

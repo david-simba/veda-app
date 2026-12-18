@@ -65,7 +65,7 @@ fun HomeScreen(
     val schedule = remember(schedTick) { if (Prefs.scheduleEnabled(ctx)) scheduleSummary(ctx) else "Sin horario definido" }
     val protectionOn = serviceOn && Protection.active(ctx)
     val statusLabel = when {
-        !serviceOn -> "Sin permiso"
+        !serviceOn -> if (isServiceEnabled(ctx)) "Servicio detenido" else "Sin permiso"
         focusActive -> "En foco"
         protectionOn -> "Protección activa"
         else -> "Protección en pausa"
@@ -98,9 +98,11 @@ fun HomeScreen(
 
         if (!serviceOn) {
             Spacer(Modifier.height(16.dp))
+            val stopped = isServiceEnabled(ctx)
             Notice(
-                "Activa el permiso de accesibilidad",
-                "Veda lo usa solo para saber qué app abres. No lee tu pantalla ni envía nada fuera del celular.",
+                if (stopped) "Veda dejó de funcionar" else "Activa el permiso de accesibilidad",
+                if (stopped) "El sistema detuvo el servicio. Apaga y vuelve a encender Veda en Accesibilidad."
+                else "Veda lo usa solo para saber qué app abres. No lee tu pantalla ni envía nada fuera del celular.",
                 "Abrir ajustes",
             ) { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         }

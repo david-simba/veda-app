@@ -34,7 +34,8 @@ fun SettingsScreen(serviceOn: Boolean, onStatsCleared: () -> Unit) {
 
         FkSection("Permisos") {
             FkNavRow(
-                "Accesibilidad", if (serviceOn) "Activado" else "Desactivado. Necesario para bloquear apps",
+                "Accesibilidad", if (serviceOn) "Activado" else if (isServiceEnabled(ctx)) "Detenido. Apágalo y vuelve a encenderlo"
+                else "Desactivado. Necesario para bloquear apps",
                 Icons.Outlined.Accessibility,
             ) { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             FkDivider()

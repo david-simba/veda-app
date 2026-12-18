@@ -1,5 +1,7 @@
 package com.veda.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -41,9 +43,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         setContent { VedaTheme { AppRoot(resumeTick) } }
+        ServiceWatchdog.schedule(this)
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
     }
 
-    override fun onResume() { super.onResume(); resumeTick++ }
+    override fun onResume() { super.onResume(); resumeTick++; FocusNotification.sync(this) }
 }
 
 @Composable
@@ -57,7 +61,7 @@ private fun AppRoot(tick: Int) {
     var enabled by remember { mutableStateOf(Prefs.enabled(ctx)) }
     var focusUntil by remember { mutableLongStateOf(Prefs.focusUntil(ctx)) }
     var dataVersion by remember { mutableIntStateOf(0) } // fuerza recarga tras borrar datos
-    val serviceOn = remember(tick) { isServiceEnabled(ctx) }
+    val serviceOn = remember(tick) { isServiceRunning(ctx) }
 
     BackHandler(picking) { picking = false }
     BackHandler(!picking && tab != 0) { tab = 0 }
@@ -79,8 +83,9 @@ private fun AppRoot(tick: Int) {
                         val now = System.currentTimeMillis()
                         val until = now + min * 60_000L
                         Prefs.setFocus(ctx, now, until); db.startSession(now, until); focusUntil = until
+                        FocusNotification.sync(ctx)
                     },
-                    onEndFocus = { db.endSession(); Prefs.setFocus(ctx, 0, 0); focusUntil = 0 },
+                    onEndFocus = { db.endSession(); Prefs.setFocus(ctx, 0, 0); focusUntil = 0; FocusNotification.sync(ctx) },
                     onOpenApps = { tab = 2 }, onOpenSettings = { tab = 3 },
                 )
                 1 -> StatsScreen(t)
